@@ -1,0 +1,63 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using MvcCoreEFDepartamentos.Models;
+using MvcCoreEFDepartamentos.Repositories;
+
+namespace MvcCoreEFDepartamentos.Controllers
+{
+    public class DepartamentosController : Controller
+    {
+        private RepositoryDepartamentos repo;
+        public DepartamentosController(RepositoryDepartamentos repo)
+        {
+            this.repo = repo;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            List<Departamento> departamentos = await
+                this.repo.GetDepartamentosAsync();
+            return View(departamentos);
+        }
+
+        public async Task<IActionResult> Details(int id)
+        {
+            Departamento departamento = await
+                this.repo.FindDepartamentoAsync(id);
+            return View(departamento);
+        }
+
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(Departamento departamento)
+        {
+            await this.repo.CreateDepartamentoAsync(departamento.IdDepartamento,
+                departamento.Nombre, departamento.Localidad);
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            Departamento departamento = await
+                this.repo.FindDepartamentoAsync(id);
+            return View(departamento);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(Departamento departamento)
+        {
+            await this.repo.UpdateDepartamentoAsync(departamento.IdDepartamento
+                , departamento.Nombre, departamento.Localidad);
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            await this.repo.DeleteDepartamentoAsync(id);
+            return RedirectToAction("Index");
+        }
+    }
+}
